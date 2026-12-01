@@ -18,4 +18,4 @@ def Casino():
         print("Invalid game")
 gold = 100
 if __name__ == "__main__":
-    Casino()
+    print("Run this game from the launcher!")

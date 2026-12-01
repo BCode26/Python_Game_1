@@ -58,23 +58,5 @@ def Roulette(gold):
             break
 
 if __name__ == "__main__":
-    print("Are you really bored?")
-    time.sleep(1)
-    print("WELL, NOW YOU CAN PLAY ROULETTE!")
-    time.sleep(0.17)
-    print("NO SCAM")
-    time.sleep(0.17)
-    print("NO UNHAPPINESS")
-    time.sleep(0.17)
-    print("NO FAIL")
-    time.sleep(0.17)
-    print("NO BAKE")
-    time.sleep(0.17)
-    for i in range (0, 17):
-        print("HA")
-        time.sleep(0.17)
-    print("Now, let's play!")
-    print(f"You have $100 to start")
-    gold = 100
-
-        
+    print("Launch the casino from the launcher to play roulette!")
+    sys.exit()

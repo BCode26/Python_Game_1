@@ -7,17 +7,17 @@ from pathlib import Path
 import json
 import transfer
 import sys
-import casino as cas
 import launcher as launch
 
 if __name__ == "__main__" and not launch.launched:
-    raise SyntaxError("Run this game from the launcher!")
+    print("Run this game from the launcher!")
+    sys.exit()
 
 """
 HEY! LOOK HERE!
 I AM MAKING AN RPG GAME FOR FUN. THERE MAY BE BUGS, BUT I TRY TO FIX THEM.
 I PUBLISH A NEW VERSION OF THE GAME EVERY MONDAY (IF I MISS IT, MAYBE THURSDAY)
-I USE COPYRIGHTED MUSIC FOR THE GAME, SO...
+I USE COPYRIGHTED MUSIC FOR THE GAME, BUT I'M TRYING TO FIX THAT!
 ANYWAYS, HAVE FUN!
 """
 """
@@ -25,7 +25,6 @@ TO DO:
 - ADD CASINO !!
   - ADD SLOTS
   - FIX BLACKJACK
-  - ADD MUSIC (USE CELESTE WAVEDASH.PPT)
 - CREATE FUNCTIONS FOR ALL AREAS (DARK LAIR, LAB, VOID)
 - FINISH BOSSES
 - GET MUSIC FOR ALL AREAS
@@ -36,15 +35,13 @@ TO DO:
 - START ROGUELIKE PROJECT WHEN DONE
 """
 i = 1
-cas_chance = random.randint(1, 100)
-casino = False
 progress = 0
 dev = False
 
 # Initialize pygame mixer
 pygame.mixer.init()
 def play_music_start():
-    music_file = Path(__file__).parent / "music" / "Start Menu.mp3"
+    music_file = Path(__file__).parent / "music" / "My_Song.mp3"
     pygame.mixer.music.load(music_file)
     pygame.mixer.music.play(-1)
 def play_music_enemy():
@@ -56,7 +53,7 @@ def play_music_boss1():
     pygame.mixer.music.load(music_file)
     pygame.mixer.music.play(-1)
 def play_music_story():
-    music_file = Path(__file__).parent / "music" / "Undertale Yellow OST_ 01 - Once Upon A Truthful Time.mp3"
+    music_file = Path(__file__).parent / "music" / "New_Project.mp3"
     pygame.mixer.music.load(music_file)
     pygame.mixer.music.play(-1)
 def play_music_fields():
@@ -100,16 +97,6 @@ def Fields():
     while progress < 20:
         print(f"It is day {days}. Your health is at {player.hp}/{player.max_hp}. Your progress is at {progress * 5}%")
         time.sleep(3)
-        if cas_chance >= 95 and not casino:
-            print("You find a casino! You can gamble your gold here for a chance to win more gold!")
-            time.sleep(2)
-            print("Would you like to enter the casino? ")
-            choice = input("1. Yes | 2. No ")
-            if choice == "1":
-                casino = True
-                cas.Casino()
-            else:
-                print("You decided to not enter the casino.")
         if progress == 10 or progress == 20 or progress == 30 or progress == 40 or progress == 50 or progress == 60 or progress == 70 or progress == 80 or progress == 90 and not boss:
             print("You are making good progress!")
             input("Press enter to continue...")
@@ -172,16 +159,6 @@ def Caves():
     while progress < 20:
         print(f"It is day {days}. Your health is at {player.hp}/{player.max_hp}. Your progress is at {progress * 2.5}%")
         time.sleep(3)
-        if cas_chance >= 95 and not casino:
-            print("You find a casino! You can gamble your gold here for a chance to win more gold!")
-            time.sleep(2)
-            print("Would you like to enter the casino? ")
-            choice = input("1. Yes | 2. No ")
-            if choice == "1":
-                casino = True
-                cas.Casino()
-            else:
-                print("You decided to not enter the casino.")
         if progress == 10 or progress == 20 or progress == 30 or progress == 40 or progress == 50 or progress == 60 or progress == 70 or progress == 80 or progress == 90 and not boss:
             print("You are making good progress!")
             input("Press enter to continue...")

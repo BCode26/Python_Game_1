@@ -51,7 +51,7 @@ def Blackjack(gold):
                     else:
                         continue
                 if total == 21:
-                    print("You got a blackjack! You win!")
+                    print("You got 21! You win!")
                     time.sleep(1)
                     print("You gained $", bet * 1.5)
                     gold += bet * 1.5
