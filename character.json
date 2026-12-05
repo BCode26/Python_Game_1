@@ -2,7 +2,7 @@
     "characters": [
         {
             "type": "warrior",
-            "desc": "base character", 
+            "desc": "base character",
             "name": "placeholder",
             "max_hp": 100,
             "atk": 10,
@@ -12,7 +12,7 @@
         },
         {
             "type": "mage",
-            "desc": "magic focused character", 
+            "desc": "magic focused character",
             "name": "placeholder",
             "max_hp": 100,
             "atk": 0,
@@ -22,7 +22,7 @@
         },
         {
             "type": "tank",
-            "desc": "low atk, high hp", 
+            "desc": "low atk, high hp",
             "name": "placeholder",
             "max_hp": 125,
             "atk": 5,
@@ -32,7 +32,7 @@
         },
         {
             "type": "Barbarian",
-            "desc": "high atk, low hp", 
+            "desc": "high atk, low hp",
             "name": "placeholder",
             "max_hp": 75,
             "atk": 20,
