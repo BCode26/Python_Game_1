@@ -1,5 +1,9 @@
 from textual.app import App, ComposeResult
 from textual.widgets import Button, Static
+from textual.containers import Grid
+import subprocess as sub
+import sys
+import random
 
 class IncrementalStart(App):
     selected_file: int | None = None
@@ -14,36 +18,80 @@ class IncrementalStart(App):
         yield Static(r"/-----   /\     |\  /|   |-----", id = "gametop")
         yield Static(r"|  -|   /--\    | \/ |   |---", id = "gamecenter")
         yield Static(r"\---/  /    \   |    |   |-----", id = "gamebottom")
-        yield Button("New Game", id = "newgame")
-        yield Button("Continue", id = "continue")
-        yield Button("Return to Launcher", id = "returntolauncher")
-        yield Static("Select a save file to continue:", id = "selectsavefile")
-        yield Button("Save File 1", id = "savefile1")
-        yield Button("Save File 2", id = "savefile2")
-        yield Button("Save File 3", id = "savefile3")
-
-    def on_mount(self) -> None:
-        self.query_one("#selectsavefile", Static).display = False
-        for save_id in ("savefile1", "savefile2", "savefile3"):
-            self.query_one(f"#{save_id}", Button).display = False
+        new_game =  Button("New Game", id = "newgame")
+        yield new_game
+        continue_button = Button("Continue", id = "continue")
+        yield continue_button
+        return_to_launcher_button = Button("Return to Launcher", id = "returntolauncher")
+        yield return_to_launcher_button
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
         if event.button.id == "newgame":
             self.exit()
         elif event.button.id == "continue":
-            for menu_id in ("newgame", "continue", "returntolauncher"):
-                self.query_one(f"#{menu_id}", Button).display = False
-            self.query_one("#selectsavefile", Static).display = True
-            for save_id in ("savefile1", "savefile2", "savefile3"):
-                self.query_one(f"#{save_id}", Button).display = True
-        elif event.button.id in ("savefile1", "savefile2", "savefile3"):
-            self.selected_file = int(event.button.id[-1])
-            self.exit()
+            def on_mount(self) -> None:
+                self.new_game.styles.display = "none"
+                self.continue_button.styles.display = "none"
+                self.return_to_launcher_button.styles.display = "none"
+                yield Static("Select a save file to continue:", id = "selectsavefile")
+                yield Button("Save File 1", id = "savefile1")
+                yield Button("Save File 2", id = "savefile2")
+                yield Button("Save File 3", id = "savefile3")
         elif event.button.id == "returntolauncher":
             self.exit()
+            sub.run([sys.executable, "launcher.py"])
+
+class Incremental_Game(App):
+    money: int = 0
+    money_lemonade: int = 1
+    income_started: bool = False
+    upgrades_mounted: bool = False
+
+    CSS = """
+    #top_menu {
+        grid-size: 1 2;
+        grid-columns: 1fr 1fr;
+        grid-rows: auto auto;
+    }
+    #buttons {
+        grid-size: 3 2;
+        grid-columns: 1fr 1fr 1fr;
+        grid-rows: auto auto auto;
+    }"""
+    def compose(self) -> ComposeResult:
+        with Grid(id="top_menu"):
+            yield Static("Incremental Game", id="gameheader")
+            yield Static(f"Your money: ${self.money}", id="money")
+        with Grid(id="buttons"):
+            yield Static()
+            yield Button("Lemonade Stand", id="lemonade_stand")
+            yield Static()
+
+    async def on_button_pressed(self, event: Button.Pressed) -> None:
+        if event.button.id == "lemonade_stand":
+            self.money += self.money_lemonade
+            self.query_one("#money", Static).update(f"Your money: ${self.money}")
+            if not self.upgrades_mounted:
+                await self.query_one("#buttons", Grid).mount(
+                    Button("More Sugar", id="more_sugar"),
+                    Button("Hire Workers", id="hire_workers"),
+                )
+                self.upgrades_mounted = True
+        elif event.button.id == "more_sugar":
+            self.money_lemonade = 2
+            event.button.disabled = True
+        elif event.button.id == "hire_workers":
+            self.income_started = True
+            self.set_interval(5, self._earn_money)
+            event.button.disabled = True
+
+    def _earn_money(self) -> None:
+        self.money += 1
+        self.query_one("#money", Static).update(f"Your money: ${self.money}")
 
 if __name__ == "__main__":
     incremental_game = IncrementalStart()
     incremental_game.run()
-    if incremental_game.selected_file is not None:
-        print(f"Selected save file {incremental_game.selected_file}")
+    incremental_game = Incremental_Game()
+    incremental_game.run()
+    
