@@ -43,9 +43,11 @@ class IncrementalStart(App):
 
 class Incremental_Game(App):
     money: int = 0
-    money_lemonade: int = 1
+    money_lemonade: int = 10
     income_started: bool = False
     upgrades_mounted: bool = False
+    coffee_machine_mounted: bool = False
+    even_more_sugar_mounted: bool = False
 
     CSS = """
     #top_menu {
@@ -54,35 +56,110 @@ class Incremental_Game(App):
         grid-rows: auto auto;
     }
     #buttons {
-        grid-size: 3 2;
-        grid-columns: 1fr 1fr 1fr;
-        grid-rows: auto auto auto;
-    }"""
+        grid-size: 7 5;
+        grid-columns: 1fr 1fr 1fr 1fr 1fr 1fr 1fr;
+        grid-rows: auto;
+    }
+    """
     def compose(self) -> ComposeResult:
         with Grid(id="top_menu"):
             yield Static("Incremental Game", id="gameheader")
             yield Static(f"Your money: ${self.money}", id="money")
         with Grid(id="buttons"):
             yield Static()
+            yield Static()
+            yield Static()
             yield Button("Lemonade Stand", id="lemonade_stand")
             yield Static()
-
+            yield Static()
+            yield Static()
+            yield Static()
+            yield Static()
+            yield Static()
+            yield Static()
+            yield Static()
+            yield Static()
+            yield Static()
     async def on_button_pressed(self, event: Button.Pressed) -> None:
         if event.button.id == "lemonade_stand":
             self.money += self.money_lemonade
             self.query_one("#money", Static).update(f"Your money: ${self.money}")
             if not self.upgrades_mounted:
                 await self.query_one("#buttons", Grid).mount(
+                    Static(),
+                    Static(),
                     Button("More Sugar", id="more_sugar"),
+                    Static(),
                     Button("Hire Workers", id="hire_workers"),
+                    Static(),
+                    Static(),
+                    Static(),
+                    Static(),
+                    Static(),
+                    Static(),
+                    Static(),
+                    Static(),
+                    Static()
                 )
                 self.upgrades_mounted = True
-        elif event.button.id == "more_sugar":
+        elif event.button.id == "more_sugar" and self.money >= 10:
+            self.money -= 10
+            self.query_one("#money", Static).update(f"Your money: ${self.money}")
             self.money_lemonade = 2
             event.button.disabled = True
-        elif event.button.id == "hire_workers":
+            if not self.coffee_machine_mounted:
+                await self.query_one("#buttons", Grid).mount(
+                    Static(),
+                    Button("Even More Sugar", id="even_more_sugar"),
+                    Static(),
+                    Static(),
+                    Static(),
+                )
+                self.even_more_sugar_mounted = True
+            else:
+                sugar = self.query_one("#even_more_sugar_placeholder", Static)
+                buttons = self.query_one("#buttons", Grid)
+                await buttons.mount(
+                    Button("Even More Sugar", id="even_more_sugar"),
+                    before=sugar,
+                )
+                await sugar.remove()
+                self.even_more_sugar_mounted = True
+        elif event.button.id == "hire_workers" and self.money >= 50:
+            self.money -= 50
+            self.query_one("#money", Static).update(f"Your money: ${self.money}")
             self.income_started = True
             self.set_interval(5, self._earn_money)
+            event.button.disabled = True
+            if not self.even_more_sugar_mounted:
+                await self.query_one("#buttons", Grid).mount(
+                    Static(),
+                    Static(id="even_more_sugar_placeholder"),
+                    Static(),
+                    Static(),
+                    Static(),
+                    Button("Hire More Workers", id="hire_more_workers"),
+                    Static()
+                )
+                self.coffee_machine_mounted = True
+            else:
+                await self.query_one("#buttons", Grid).mount(
+                    Button("Hire More Workers", id="hire_more_workers"),
+                    Static()
+                )
+                self.coffee_machine_mounted = True
+
+        elif event.button.id == "even_more_sugar" and self.money >= 40:
+            self.money -= 40
+            self.query_one("#money", Static).update(f"Your money: ${self.money}")
+            self.money_lemonade = 4
+            event.button.disabled = True
+
+        elif event.button.id == "hire_more_workers":
+            self.money -= 100
+            self.query_one("#money", Static).update(f"Your money: ${self.money}")
+            self.income_started = True
+            self.set_interval(2.5, self._earn_money)
             event.button.disabled = True
 
     def _earn_money(self) -> None:
